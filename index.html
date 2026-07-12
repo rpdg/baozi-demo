@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decoding the Light | 光纤模式智能识别系统</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #131a2a;
+            --primary-glow: #00f3ff;
+            --secondary-glow: #7000ff;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* 动画类 */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 首屏 Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            background: radial-gradient(circle at center, #1a233a 0%, var(--bg-color) 70%);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 80vw; height: 80vw;
+            transform: translate(-50%, -50%);
+            background: conic-gradient(from 0deg, transparent, var(--primary-glow), transparent 30%);
+            animation: spin 10s linear infinite;
+            opacity: 0.15;
+            border-radius: 50%;
+            filter: blur(40px);
+        }
+
+        @keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, #fff, var(--primary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            z-index: 1;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 2rem;
+            z-index: 1;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--primary-glow);
+            color: var(--primary-glow);
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            z-index: 1;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+
+        .btn:hover {
+            background: var(--primary-glow);
+            color: var(--bg-color);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.6);
+        }
+
+        /* 布局容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 5rem 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #fff;
+        }
+
+        .section-title span {
+            color: var(--primary-glow);
+        }
+
+        /* 动态光斑仿真模块 (核心视觉亮点) */
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .mode-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .mode-card:hover { transform: translateY(-10px); }
+
+        .fiber-spot {
+            width: 150px;
+            height: 150px;
+            background-color: #000;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem auto;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.1), 0 0 20px rgba(0,243,255,0.2);
+            animation: breathe 3s infinite alternate;
+        }
+
+        @keyframes breathe {
+            0% { transform: scale(0.98); filter: brightness(0.9); }
+            100% { transform: scale(1.02); filter: brightness(1.2); }
+        }
+
+        /* CSS 纯代码渲染光斑 */
+        .spot-lp01 {
+            background: radial-gradient(circle at 50% 50%, #fff 0%, #00f3ff 15%, transparent 45%);
+        }
+        .spot-lp11 {
+            background: 
+                radial-gradient(circle at 35% 50%, #fff 0%, #00f3ff 12%, transparent 35%),
+                radial-gradient(circle at 65% 50%, #fff 0%, #00f3ff 12%, transparent 35%);
+        }
+        .spot-lp21 {
+            background: 
+                radial-gradient(circle at 50% 25%, #fff 0%, #00f3ff 10%, transparent 30%),
+                radial-gradient(circle at 50% 75%, #fff 0%, #00f3ff 10%, transparent 30%),
+                radial-gradient(circle at 25% 50%, #fff 0%, #00f3ff 10%, transparent 30%),
+                radial-gradient(circle at 75% 50%, #fff 0%, #00f3ff 10%, transparent 30%);
+        }
+        .spot-mixed {
+            background: 
+                radial-gradient(circle at 45% 45%, #fff 0%, #ff007f 12%, transparent 40%),
+                radial-gradient(circle at 60% 60%, #fff 0%, #00f3ff 10%, transparent 35%),
+                radial-gradient(circle at 35% 65%, rgba(255,255,255,0.8) 0%, rgba(0,243,255,0.6) 15%, transparent 45%);
+            animation: jitter 0.2s infinite;
+        }
+
+        @keyframes jitter {
+            0% { background-position: 0 0; }
+            50% { background-position: 1px -1px; }
+            100% { background-position: -1px 1px; }
+        }
+
+        /* 架构与数据卡片 */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 768px) { .tech-grid { grid-template-columns: 1fr; } }
+
+        .tech-card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 15px;
+            border-left: 4px solid var(--primary-glow);
+        }
+
+        .tech-card h3 {
+            color: var(--primary-glow);
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+
+        /* 公式展示 */
+        .formula-box {
+            background: #000;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+            color: #00f3ff;
+            font-size: 1.2rem;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+        }
+
+        /* 数据表现大字 */
+        .stat-grid {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 3rem;
+            gap: 2rem;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-num {
+            font-size: 4rem;
+            font-weight: 900;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--primary-glow);
+            background: linear-gradient(180deg, var(--primary-glow), transparent);
+            -webkit-background-clip: text;
+        }
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+
+		/* 视频弹窗样式 */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 2000; justify-content: center; align-items: center;
+        }
+        .modal-content { position: relative; width: 80%; max-width: 800px; }
+        .close-btn { position: absolute; top: -40px; right: 0; color: white; cursor: pointer; font-size: 1.5rem; }
+        video { width: 100%; border: 2px solid var(--primary-glow); border-radius: 10px; }
+    </style>
+	<script>
+        // 视频弹窗逻辑
+        function openModal() {
+            document.getElementById('videoModal').style.display = 'flex';
+            document.getElementById('demoVideo').play();
+        }
+        function closeModal() {
+            document.getElementById('videoModal').style.display = 'none';
+            document.getElementById('demoVideo').pause();
+            document.getElementById('demoVideo').currentTime = 0;
+        }
+
+        // 滚动效果
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
+</head>
+<body>
+<div id="videoModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times; 关闭</span>
+            <video id="demoVideo" controls>
+                <source src="gui.mp4" type="video/mp4">
+                您的浏览器不支持视频播放。
+            </video>
+        </div>
+    </div>
+    <section class="hero">
+        <h1>Decoding the Light</h1>
+        <p>基于卷积神经网络（CNN）的光纤模式智能识别系统<br>打破毫秒级延迟瓶颈，赋予空分复用光通信系统“智能视觉”</p>
+        <button class="btn" onclick="openModal()">观看实操演示</button>
+    </section>
+
+    <section id="discover" class="container fade-in">
+        <h2 class="section-title">透视光纤黑盒：<span>从复杂干涉到物理本源</span></h2>
+        <p style="text-align: center; color: var(--text-muted); max-width: 800px; margin: 0 auto;">
+            现实环境中的微弯、温度波动会导致严重的模式耦合，使终端光斑呈现出异常复杂且动态变化的干涉纹理。MSR-PNet 模型能直接从 2D 灰度图像中，“看透”光场背后叠加的物理模式。
+        </p>
+
+        <div class="modes-grid">
+            <div class="mode-card">
+                <div class="fiber-spot spot-lp01"></div>
+                <h3>基模 (LP01)</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 10px;">圆对称结构，中心能量极强</p>
+            </div>
+            <div class="mode-card">
+                <div class="fiber-spot spot-lp11"></div>
+                <h3>高阶模 (LP11)</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 10px;">特定方位角的双瓣状结构</p>
+            </div>
+            <div class="mode-card">
+                <div class="fiber-spot spot-lp21"></div>
+                <h3>高阶模 (LP21)</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 10px;">四瓣交替，包含高频干涉条纹</p>
+            </div>
+            <div class="mode-card" style="border-color: #ff007f;">
+                <div class="fiber-spot spot-mixed"></div>
+                <h3>现实耦合模 (含噪声)</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 10px;">多模式叠加+散粒/环境高斯噪声</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="container fade-in">
+        <h2 class="section-title">MSR-PNet <span>核心架构解析</span></h2>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h3>1. 多尺度特征提取干 (Multi-Scale Stem)</h3>
+                <p>摒弃传统单一大感受野第一层，采用 1×1、3×3、5×5 三尺度卷积核并行提取。同步捕捉图像中粗粒度的宏观轮廓与细粒度的高频干涉条纹，从信息源头防止高频相位细节丢失。</p>
+            </div>
+            <div class="tech-card">
+                <h3>2. CBAM 注意力机制</h3>
+                <p>在深层特征映射中嵌入端到端注意力模块：<br>
+                <strong>通道维度：</strong>自发调高关键 LP 模式特征通道增益，抑制散粒噪声引发的无效特征。<br>
+                <strong>空间维度：</strong>将模型“视线”强制定向到光场能量梯度变化最剧烈的干涉脊线上。</p>
+            </div>
+            <div class="tech-card" style="grid-column: 1 / -1;">
+                <h3>3. 双任务解耦头与自适应动态损失</h3>
+                <p>模型在深层解耦为两路：<strong>模式分类</strong>（多标签概率）与 <strong>物理参数回归</strong>（反演纤芯半径、折射率及归一化频率 V）。为解决多任务梯度干涉，引入基于同方差不确定性的动态损失函数，让模型在训练中自我进化权重平衡：</p>
+                <div class="formula-box">
+                    L<sub>total</sub> = 0.5 &middot; e<sup>-s<sub>1</sub></sup> &middot; L<sub>cls</sub> + 0.5 &middot; s<sub>1</sub> + 0.5 &middot; e<sup>-s<sub>2</sub></sup> &middot; L<sub>reg</sub> + 0.5 &middot; s<sub>2</sub>
+                </div>
+                <p style="text-align: center; font-size: 0.9rem; color: var(--text-muted);">注：s1, s2 为模型自动学习的任务对数方差变量，极大提升了模型收敛上限。</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="container fade-in">
+        <h2 class="section-title">突破边界的 <span>性能表现</span></h2>
+        <p style="text-align: center; color: var(--text-muted);">基于 60,000 张加入多层级混合物理噪声（散粒、高斯背景、光学模糊、几何微扰）的仿真数据集训练，实现端到端的非线性物理映射。</p>
+        
+        <div class="stat-grid">
+            <div class="stat-item">
+                <div class="stat-num">99.23%</div>
+                <div class="stat-label">多标签完全匹配准确率</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">100%</div>
+                <div class="stat-label">LP31/LP21模式 零误报率</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">0.9047</div>
+                <div class="stat-label">V参量预测回归相关系数(R²)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">< 5ms</div>
+                <div class="stat-label">单帧前馈推理延迟</div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="text-align: center; padding: 3rem; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 3rem; color: var(--text-muted);">
+        <p>探索深度学习在光通信领域的无限可能 | 专为在线实时监测与高能物理检测打造</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const observerOptions = { threshold: 0.2, rootMargin: "0px 0px -50px 0px" };
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-in').forEach(element => {
+                observer.observe(element);
+            });
+        });
+    </script>
+</body>
+</html>
